@@ -1,0 +1,8 @@
+python-pptx>=1.0
+Pillow>=10
+pymupdf>=1.24
+fonttools>=4.40
+numpy>=1.24
+opencv-python>=4.8
+segno>=1.6
+pyyaml>=6

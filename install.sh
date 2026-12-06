@@ -8,6 +8,7 @@
 #   ./install.sh --project ~/myrepo --category dataset,debug
 #   ./install.sh --global                                # -> ~/.claude/skills/
 #   ./install.sh --project ~/myrepo --remove results-site
+#   ./install.sh --global --status                       # installed copies: current, outdated or missing
 #   ./install.sh --project ~/myrepo --agents-md          # also append to AGENTS.md
 #                                                        # (for agents that only read AGENTS.md)
 set -euo pipefail
@@ -17,7 +18,7 @@ SRC="$HERE/plugins/research-kit/skills"
 
 usage() { grep '^#' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
 
-TARGET="" SKILLS="" REMOVE="" AGENTS_MD=0 CATEGORIES=""
+TARGET="" SKILLS="" REMOVE="" AGENTS_MD=0 CATEGORIES="" STATUS=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --list)
@@ -37,10 +38,25 @@ while [[ $# -gt 0 ]]; do
     --skills)  SKILLS="$2"; shift 2 ;;
     --remove)  REMOVE="$2"; shift 2 ;;
     --agents-md) AGENTS_MD=1; shift ;;
+    --status) STATUS=1; shift ;;
     *) usage ;;
   esac
 done
 [[ -z "$TARGET" ]] && usage
+
+if [[ "$STATUS" == 1 ]]; then
+  # Compare each skill in this repo with the installed copy (copies may be edited per project on purpose).
+  for d in "$SRC"/*/; do
+    n="$(basename "$d")"
+    if [[ ! -d "$TARGET/$n" ]]; then st="missing"
+    elif diff -rq -x __pycache__ "$d" "$TARGET/$n" >/dev/null 2>&1; then st="current"
+    else st="differs"
+    fi
+    printf "%-34s %s
+" "$n" "$st"
+  done
+  exit 0
+fi
 
 if [[ -n "$REMOVE" ]]; then
   for s in ${REMOVE//,/ }; do
