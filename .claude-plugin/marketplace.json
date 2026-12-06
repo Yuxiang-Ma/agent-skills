@@ -8,7 +8,7 @@
     {
       "name": "research-kit",
       "source": "./plugins/research-kit",
-      "description": "Evidence-first research engineering: ground-truth validation, evidence-driven optimization, results sites, bilingual pages, render verification, debug ledgers"
+      "description": "Evidence-first research engineering in six categories: dataset releases, method validation, debugging and verification, publishing results sites, measured web design, and presentation (posters and graphical abstracts)"
     }
   ]
 }
